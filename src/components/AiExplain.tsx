@@ -1,5 +1,7 @@
+import { Badge, Button } from '@chirag127/oriz-shell'
 import { useState } from 'react'
 import { ask } from '../lib/ai'
+import { Problem, Result } from './Result'
 
 type Kind = 'regex' | 'jwt' | 'cron' | 'gen-regex'
 
@@ -46,20 +48,19 @@ export default function AiExplain({ kind, value, label }: { kind: Kind; value: s
   }
 
   return (
-    <div className="stack" style={{ marginTop: '0.6rem' }}>
-      <div className="row">
-        <button className="btn btn--hot" onClick={run} disabled={busy} aria-busy={busy}>
+    <div className="mt-2 flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" onClick={run} disabled={busy} aria-busy={busy}>
           {busy ? 'thinking…' : label}
-        </button>
-        <span className="muted" style={{ fontSize: '0.72rem' }}>AI · optional · third-party services</span>
+        </Button>
+        <Badge variant="outline">AI · optional · third-party services</Badge>
       </div>
-      {busy && <div className="muted cursor">asking AI services</div>}
-      {err && <div className="err out">{err}</div>}
+      {busy && <p className="text-sm text-muted-foreground">asking AI services…</p>}
+      {err && <Problem>{err}</Problem>}
       {out && (
-        <div className="panel">
-          <div className="panel__bar"><span className="dot dot--y" /> <b>ai</b> plain-english</div>
-          <div className="panel__body out">{out}</div>
-        </div>
+        <Result title="ai" tag="plain-english">
+          <pre className="out">{out}</pre>
+        </Result>
       )}
     </div>
   )

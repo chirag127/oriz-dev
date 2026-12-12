@@ -6,49 +6,13 @@ body { font-family: var(--font-sans); line-height: 1.6; }
 code, kbd, samp, pre { font-family: var(--font-mono); }
 
 @layer components {
-  .stack { display: flex; flex-direction: column; gap: 0.75rem; }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
-  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
-
-  .panel { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
-  .panel__bar { padding: 0.4rem 0.9rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; color: var(--muted-foreground); background: var(--muted); border-radius: var(--radius) var(--radius) 0 0; }
-  .panel__bar b { color: var(--foreground); font-weight: 600; }
-  .panel__body { padding: 0.9rem; }
-  .dot, .cursor::after { display: none; }
-
-  .label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--muted-foreground); margin-bottom: 0.3rem; }
-  .field { width: 100%; background: var(--background); color: var(--foreground); border: 1px solid var(--input); border-radius: calc(var(--radius) * 0.8); padding: 0.55rem 0.7rem; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.5; resize: vertical; }
-  .field:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
-  textarea.field { min-height: 11rem; }
-
-  .btn { display: inline-flex; align-items: center; font-size: 0.85rem; font-weight: 500; padding: 0.4rem 0.9rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.8); background: var(--background); color: var(--foreground); cursor: pointer; }
-  .btn:hover { background: var(--muted); }
-  .btn--hot { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
-  .btn--hot:hover { background: var(--primary); opacity: 0.9; }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn:focus-visible, .tool-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-
-  .tab { font-size: 0.85rem; padding: 0.35rem 0.8rem; border: 1px solid var(--border); border-radius: 999px; background: var(--background); color: var(--muted-foreground); cursor: pointer; }
-  .tab:hover { background: var(--muted); }
-  .tab[aria-selected='true'] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
-
-  .tool-card { display: block; width: 100%; height: 100%; text-align: left; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); cursor: pointer; }
-  .tool-card:hover { background: var(--muted); }
-  .tool-card[aria-selected='true'] { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
-  .tool-card small { display: block; font-size: 0.85rem; color: var(--muted-foreground); }
-  .tool-card strong { display: block; margin: 0.15rem 0; font-size: 1.05rem; }
-
-  .out { white-space: pre-wrap; word-break: break-word; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.55; }
-  .err { color: var(--destructive); }
+  .out { white-space: pre-wrap; word-break: break-word; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.55; margin: 0; }
   .ok { color: oklch(0.55 0.15 150); }
-  .muted { color: var(--muted-foreground); }
   .diff-add { display: block; background: oklch(0.9 0.1 150 / 45%); }
   .diff-del { display: block; background: oklch(0.88 0.1 25 / 45%); }
   .diff-eq { display: block; color: var(--muted-foreground); }
   .hl { background: oklch(0.88 0.15 95); color: #000; border-radius: 2px; }
   .dragover { outline: 2px dashed var(--ring); outline-offset: -6px; }
-  .tool-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); list-style: none; padding: 0; margin: 0; }
 }
 .dark .ok { color: oklch(0.8 0.15 150); }
 .dark .diff-add { background: oklch(0.4 0.1 150 / 45%); }

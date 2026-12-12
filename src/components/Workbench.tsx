@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import AiExplain from './AiExplain'
+import { ask } from '../lib/ai'
+import { TOOLS, type ToolId } from '../lib/catalogue'
 import { explainCron } from '../lib/cron'
 import { HASH_ALGOS, type HashAlgo, hashBuffer, hashText } from '../lib/hash'
 import {
@@ -16,22 +18,6 @@ import {
   urlEncode,
 } from '../lib/tools'
 
-type ToolId =
-  | 'json' | 'base64' | 'jwt' | 'url' | 'uuid'
-  | 'time' | 'cron' | 'hash' | 'diff' | 'regex'
-
-const TOOLS: { id: ToolId; label: string; key: string }[] = [
-  { id: 'json', label: 'json', key: '1' },
-  { id: 'base64', label: 'base64', key: '2' },
-  { id: 'jwt', label: 'jwt', key: '3' },
-  { id: 'url', label: 'url', key: '4' },
-  { id: 'uuid', label: 'uuid', key: '5' },
-  { id: 'time', label: 'time', key: '6' },
-  { id: 'cron', label: 'cron', key: '7' },
-  { id: 'hash', label: 'hash', key: '8' },
-  { id: 'diff', label: 'diff', key: '9' },
-  { id: 'regex', label: 'regex', key: '0' },
-]
 
 function Copy({ text }: { text: string }) {
   const [done, setDone] = useState(false)
@@ -240,7 +226,6 @@ function HashTool() {
   const [algo, setAlgo] = useState<HashAlgo>('SHA-256')
   const [digest, setDigest] = useState('')
   const [fileName, setFileName] = useState('')
-  const dropRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let cancel = false
@@ -248,22 +233,11 @@ function HashTool() {
     return () => { cancel = true }
   }, [text, algo])
 
-  useEffect(() => {
-    const el = dropRef.current
-    if (!el) return
-    let off = () => {}
-    import('@chirag127/oz-file').then(({ onDropZone, readAsArrayBuffer }) => {
-      off = onDropZone(el, async (files) => {
-        const f = files[0]
-        if (!f) return
-        setFileName(f.name)
-        const buf = await readAsArrayBuffer(f)
-        setDigest(await hashBuffer(algo, buf))
-        setText('')
-      }, { dragClass: 'dragover' })
-    })
-    return () => off()
-  }, [algo])
+  async function hashFile(f: File) {
+    setFileName(f.name)
+    setDigest(await hashBuffer(algo, await f.arrayBuffer()))
+    setText('')
+  }
 
   return (
     <div className="stack">
@@ -272,7 +246,17 @@ function HashTool() {
           <button key={a} className="tab" aria-selected={a === algo} onClick={() => setAlgo(a)}>{a}</button>
         ))}
       </div>
-      <div ref={dropRef} className="panel">
+      <div
+        className="panel"
+        onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add('dragover') }}
+        onDragLeave={(e) => e.currentTarget.classList.remove('dragover')}
+        onDrop={(e) => {
+          e.preventDefault()
+          e.currentTarget.classList.remove('dragover')
+          const f = e.dataTransfer.files[0]
+          if (f) void hashFile(f)
+        }}
+      >
         <div className="panel__bar"><span className="dot dot--y" /> <b>input</b> type or drop a file</div>
         <div className="panel__body">
           <textarea className="field" value={text} spellCheck={false}
@@ -281,13 +265,9 @@ function HashTool() {
           <div className="row" style={{ marginTop: '0.5rem' }}>
             <label className="btn" style={{ cursor: 'pointer' }}>
               pick file
-              <input type="file" hidden onChange={async (e) => {
+              <input type="file" hidden onChange={(e) => {
                 const f = e.target.files?.[0]
-                if (!f) return
-                setFileName(f.name)
-                const { readAsArrayBuffer } = await import('@chirag127/oz-file')
-                setDigest(await hashBuffer(algo, await readAsArrayBuffer(f)))
-                setText('')
+                if (f) void hashFile(f)
               }} />
             </label>
             {fileName && <span className="muted">↳ {fileName}</span>}
@@ -406,11 +386,11 @@ function GenRegex({ onUse }: { onUse: (re: string) => void }) {
     if (!desc.trim()) return
     setBusy(true); setErr(''); setOut('')
     try {
-      const { complete } = await import('@chirag127/oz-ai')
-      const text = await complete(`Write a regex for: ${desc}`, {
-        system: 'Output ONE JavaScript regex literal on the first line, then <=3 lines explaining it. No preamble.',
-      })
-      setOut(text.trim())
+      const text = await ask(
+        `Write a regex for: ${desc}`,
+        'Output ONE JavaScript regex literal on the first line, then <=3 lines explaining it. No preamble.',
+      )
+      setOut(text)
     } catch { setErr('AI providers unreachable') }
     finally { setBusy(false) }
   }
@@ -444,6 +424,16 @@ export default function Workbench() {
   const [active, setActive] = useState<ToolId>('json')
 
   useEffect(() => {
+    const fromHash = () => {
+      const t = TOOLS.find((x) => x.id === location.hash.slice(1))
+      if (t) setActive(t.id)
+    }
+    fromHash()
+    window.addEventListener('hashchange', fromHash)
+    return () => window.removeEventListener('hashchange', fromHash)
+  }, [])
+
+  useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey) return
       const target = e.target as HTMLElement
@@ -458,25 +448,26 @@ export default function Workbench() {
   const Active = RENDER[active]
   return (
     <section className="stack" aria-label="developer tools">
-      <div className="tabstrip" role="tablist" aria-label="tools">
+      <ul className="tool-grid" role="tablist" aria-label="tools">
         {TOOLS.map((t) => (
-          <button key={t.id} role="tab" className="tab" aria-selected={active === t.id}
-            onClick={() => setActive(t.id)}>
-            <span className="key">{t.key}</span>{t.label}
-          </button>
+          <li key={t.id}>
+            <button type="button" role="tab" className="tool-card" aria-selected={active === t.id}
+              onClick={() => { setActive(t.id); history.replaceState(null, '', `#${t.id}`) }}>
+              <small>Key {t.key}</small>
+              <strong>{t.label}</strong>
+              <small>{t.brief}</small>
+            </button>
+          </li>
         ))}
-      </div>
-      <div className="panel" role="tabpanel">
-        <div className="panel__bar">
-          <span className="dot dot--r" /><span className="dot dot--y" /><span className="dot dot--g" />
-          <span style={{ marginLeft: '0.4rem' }}>dev@oriz:~/<b>{active}</b><span className="cursor" /></span>
-        </div>
+      </ul>
+      <div className="panel" role="tabpanel" id="tool">
+        <div className="panel__bar"><b>{TOOLS.find((t) => t.id === active)?.label}</b></div>
         <div className="panel__body">
           <Active />
         </div>
       </div>
-      <div className="muted" style={{ fontSize: '0.72rem', textAlign: 'center' }}>
-        press 0–9 to switch tools · everything runs in your browser
+      <div className="muted text-sm">
+        Press 0 to 9 to switch tools. Everything runs in your browser.
       </div>
     </section>
   )

@@ -1,7 +1,7 @@
 // @ts-check
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
-import AstroPWA from '@vite-pwa/astro'
+import { AstroPWAIntegration as AstroPWA } from '@vite-pwa/astro'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 
@@ -16,9 +16,18 @@ export default defineConfig({
     AstroPWA({
       registerType: 'autoUpdate',
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'icons/*.png', 'icons/*.svg'],
+      includeAssets: [
+        'favicon.svg',
+        'icons/icon-192.png',
+        'icons/icon-256.png',
+        'icons/icon-384.png',
+        'icons/icon-512.png',
+        'icons/maskable-512.png',
+        'icons/icon.svg',
+        'icons/maskable.svg',
+      ],
       manifest: {
-        name: 'oriz DevTools',
+        name: 'Oriz Dev',
         short_name: 'DevTools',
         id: '/',
         start_url: '/',
@@ -30,8 +39,8 @@ export default defineConfig({
         categories: ['tools'],
         description:
           'Keyboard-first developer multitool: JSON, base64, JWT, URL, UUID, timestamp, cron, hash, diff, regex — 100% client-side.',
-        background_color: '#050706',
-        theme_color: '#050706',
+        background_color: '#ffffff',
+        theme_color: '#ffffff',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-256.png', sizes: '256x256', type: 'image/png', purpose: 'any' },

@@ -1,61 +1,53 @@
 ---
-import '../styles/theme.css'
-import '@fontsource-variable/jetbrains-mono'
+import '~/styles/global.css'
+import Base from '@chirag127/oriz-shell/BaseLayout.astro'
+import Footer from '@chirag127/oriz-shell/Footer.astro'
+import Header from '@chirag127/oriz-shell/Header.astro'
+import { TOOLS } from '~/lib/catalogue'
 
 interface Props {
   title?: string
   description?: string
 }
 const {
-  title = 'oriz·dev — free online developer multitool (no signup)',
-  description = 'Free developer multitool: JSON format/validate, base64, JWT decode, URL encode, UUID, timestamp, cron explainer, hash, diff, regex tester — 100% in your browser, no upload, no signup.',
+  title = 'Oriz Dev: free online developer multitool (no signup)',
+  description = 'Free developer multitool: JSON format/validate, base64, JWT decode, URL encode, UUID, timestamp, cron explainer, hash, diff, regex tester. 100% in your browser, no upload, no signup.',
 } = Astro.props as Props
-const canonical = new URL(Astro.url.pathname, Astro.site).href
 const ogImage = new URL('/icons/icon-512.png', Astro.site).href
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'oriz·dev developer multitool',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Web',
-  url: 'https://dev.oriz.in',
-  description,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-}
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Oriz Dev developer multitool',
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Web',
+    url: 'https://dev.oriz.in',
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+]
+const tools = TOOLS.map((t) => ({ label: t.label, href: `/#${t.id}` }))
+const nav = [
+  { label: 'Source', href: 'https://github.com/chirag127/oriz-dev' },
+]
 ---
-
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+<Base title={title} description={description} siteName="Oriz Dev" siteUrl="https://dev.oriz.in" jsonLd={jsonLd}>
+  <Fragment slot="head">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#050706" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:site_name" content="oriz·dev" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="generator" content={Astro.generator} />
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <script>
       import { registerSW } from 'virtual:pwa-register'
       registerSW({ immediate: true })
     </script>
-  </head>
-  <body>
-    <slot />
-  </body>
-</html>
+  </Fragment>
+  <Header slot="header" name="Oriz Dev" homeHref="/" section="Dev" nav={nav} tools={tools} />
+  <slot />
+  <Footer slot="footer" name="Oriz Dev" blurb="Ten developer tools in one page. Everything runs in your browser." sectionTitle="Dev" links={nav} toolsTitle="Tools" tools={tools.slice(0, 8)} credit="100% client-side. No upload, no signup." />
+</Base>

@@ -3,6 +3,8 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",
+    "baseUrl": ".",
+    "paths": { "~/*": ["src/*"] },
     "types": ["vitest/globals", "vite-plugin-pwa/info", "vite-plugin-pwa/client"]
   },
   "include": [".astro/types.d.ts", "**/*"],

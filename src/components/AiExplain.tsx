@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ask } from '../lib/ai'
 
 type Kind = 'regex' | 'jwt' | 'cron' | 'gen-regex'
 
@@ -35,10 +36,8 @@ export default function AiExplain({ kind, value, label }: { kind: Kind; value: s
     setErr('')
     setOut('')
     try {
-      const { complete } = await import('@chirag127/oz-ai')
       const { system, user } = PROMPTS[kind](value)
-      const text = await complete(user, { system })
-      setOut(text.trim())
+      setOut(await ask(user, system))
     } catch {
       setErr('all AI providers unreachable — core tool still works without AI')
     } finally {
@@ -52,9 +51,9 @@ export default function AiExplain({ kind, value, label }: { kind: Kind; value: s
         <button className="btn btn--hot" onClick={run} disabled={busy} aria-busy={busy}>
           {busy ? 'thinking…' : label}
         </button>
-        <span className="muted" style={{ fontSize: '0.72rem' }}>AI · optional · no key</span>
+        <span className="muted" style={{ fontSize: '0.72rem' }}>AI · optional · third-party services</span>
       </div>
-      {busy && <div className="muted cursor">querying g4f providers</div>}
+      {busy && <div className="muted cursor">asking AI services</div>}
       {err && <div className="err out">{err}</div>}
       {out && (
         <div className="panel">

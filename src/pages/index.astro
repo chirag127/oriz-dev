@@ -1,35 +1,25 @@
 ---
-import Base from '../layouts/Base.astro'
-import OzToolShell from '@chirag127/oz-chrome/components/OzToolShell.astro'
-import Workbench from '../components/Workbench.tsx'
+import ToolSidebar from '~/components/ToolSidebar.astro'
+import Workbench from '~/components/Workbench.tsx'
+import Base from '~/layouts/Base.astro'
 ---
 
 <Base>
-  <OzToolShell site="dev" title="developer multitool" wordmarkHref="https://oriz.in" themeColor="#38f8a0">
-    <a slot="nav" href="https://github.com/chirag127/oriz-dev" class="muted">source</a>
-    <a slot="footer" href="https://github.com/chirag127/oriz-dev">github</a>
-    <span slot="footer" class="muted">100% client-side · no upload · no signup</span>
-
-    <!-- hero -->
-    <div class="stack" style="gap:1.25rem; margin-bottom:1.5rem;">
-      <div class="panel">
-        <div class="panel__bar">
-          <span class="dot dot--r"></span><span class="dot dot--y"></span><span class="dot dot--g"></span>
-          <span style="margin-left:.4rem;">dev@oriz ~ %</span>
-        </div>
-        <div class="panel__body">
-          <h1 style="font-size:1.6rem; margin:0 0 .4rem; color:var(--phosphor); text-shadow:0 0 14px rgba(56,248,160,.3);">
-            free developer multitool<span class="cursor"></span>
-          </h1>
-          <p class="muted" style="margin:0; max-width:62ch;">
-            Ten dev tools in one terminal — JSON, base64, JWT, URL, UUID, time, cron, hash, diff, regex.
-            Runs <span class="ok">100% in your browser</span>: no upload, no signup. Optional AI polish over
-            <span class="ok">g4f</span> with provider failover. Pick a tab below to start.
-          </p>
-        </div>
+  <div class="flex w-full flex-col px-4 py-6 sm:px-6 lg:flex-row lg:gap-8">
+    <ToolSidebar />
+    <article class="min-w-0 flex-1">
+      <div class="space-y-2">
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Free developer multitool</h1>
+        <p class="text-lg text-muted-foreground">
+          Ten tools: JSON, base64, JWT, URL, UUID, time, cron, hash, diff and regex. They run in your browser, with no upload and no signup.
+        </p>
       </div>
-
-      <Workbench client:load />
-    </div>
-  </OzToolShell>
+      <div class="mt-6">
+        <Workbench client:load />
+      </div>
+      <p class="mt-10 text-sm text-muted-foreground">
+        Optional AI explanations use third-party AI services. Do not enter private data into them.
+      </p>
+    </article>
+  </div>
 </Base>

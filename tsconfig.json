@@ -5,7 +5,7 @@
     "jsxImportSource": "react",
     "baseUrl": ".",
     "paths": { "~/*": ["src/*"] },
-    "types": ["vitest/globals", "vite-plugin-pwa/info", "vite-plugin-pwa/client"]
+    "types": ["vitest/globals"]
   },
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"]

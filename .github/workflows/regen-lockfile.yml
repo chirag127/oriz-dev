@@ -38,6 +38,20 @@ jobs:
           for p in oriz-design oriz-shell oz-ai; do
             test -f "../../../../oriz-misc/subs/oriz-kit/packages/$p/package.json" || { echo "missing kit package $p"; exit 1; }
           done
+      # npm stops with "Invalid Version" on lockfile entries that have no version.
+      # Drop only those entries so npm re-resolves them and keeps every other pin.
+      - name: Drop lockfile entries with no version
+        working-directory: subs/oriz-tools/subs/oriz-tools-web-dev-dev/site
+        run: |
+          node -e "
+          const fs = require('fs');
+          const f = 'package-lock.json';
+          const j = JSON.parse(fs.readFileSync(f, 'utf8'));
+          const bad = Object.keys(j.packages).filter((k) => k && !j.packages[k].version && !j.packages[k].link);
+          for (const k of bad) delete j.packages[k];
+          fs.writeFileSync(f, JSON.stringify(j, null, 2) + '\n');
+          console.log('dropped', bad.length, 'entries with no version');
+          "
       - run: npm install --package-lock-only --legacy-peer-deps
         working-directory: subs/oriz-tools/subs/oriz-tools-web-dev-dev/site
       - name: Commit the lockfile if it changed

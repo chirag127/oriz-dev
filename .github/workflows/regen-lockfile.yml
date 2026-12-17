@@ -1,0 +1,54 @@
+name: regen-lockfile
+
+# Manual tool: regenerates site/package-lock.json and commits it only if it changed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: regen-lockfile
+
+jobs:
+  regen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Mirror the local tree: site/package.json links the kit with file:../../../../oriz-misc/subs/oriz-kit/...
+      - uses: actions/checkout@v7
+        with:
+          path: subs/oriz-tools/subs/oriz-tools-web-dev-dev
+      - uses: actions/checkout@v7
+        with:
+          repository: chirag127/oriz-kit
+          path: subs/oriz-misc/subs/oriz-kit
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.28.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      # The kit packages need their own dependencies on disk, as in a local checkout.
+      - run: pnpm install --frozen-lockfile --filter "@chirag127/oriz-shell..." --filter "@chirag127/oriz-design..." --filter "@chirag127/oz-ai..."
+        working-directory: subs/oriz-misc/subs/oriz-kit
+      - name: Check the kit links resolve
+        working-directory: subs/oriz-tools/subs/oriz-tools-web-dev-dev/site
+        run: |
+          for p in oriz-design oriz-shell oz-ai; do
+            test -f "../../../../oriz-misc/subs/oriz-kit/packages/$p/package.json" || { echo "missing kit package $p"; exit 1; }
+          done
+      - run: npm install --package-lock-only --legacy-peer-deps
+        working-directory: subs/oriz-tools/subs/oriz-tools-web-dev-dev/site
+      - name: Commit the lockfile if it changed
+        working-directory: subs/oriz-tools/subs/oriz-tools-web-dev-dev
+        run: |
+          if git diff --quiet -- site/package-lock.json; then
+            echo "package-lock.json unchanged"
+            exit 0
+          fi
+          git config user.name "chirag127"
+          git config user.email "76880977+chirag127@users.noreply.github.com"
+          git add site/package-lock.json
+          git commit -m "chore(deps): regenerate site/package-lock.json"
+          git push origin HEAD:main
